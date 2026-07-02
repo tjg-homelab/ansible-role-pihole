@@ -1,0 +1,20 @@
+---
+pihole_main_path: "/etc/pihole"
+pihole_dnsmasq_path: "/etc/dnsmasq.d"
+
+# Run the Pi-hole unattended installer. Set false on hosts where Pi-hole is
+# already installed (or managed) outside this role.
+pihole_install: true
+
+# Run `pihole -up` on each play so Pi-hole gets updates alongside your regular
+# runs (it is not an apt package, so system upgrades never patch it). Set false
+# to manage Pi-hole updates manually.
+pihole_auto_update: true
+
+# Local DNS A records to publish via Pi-hole (dns.hosts). Each entry is a
+# string: "<ip> <hostname>". Empty by default — define yours in inventory.
+# Example:
+#   pihole_dns_records:
+#     - "192.0.2.10 host.example.com"
+#     - "192.0.2.10 host"
+pihole_dns_records: []

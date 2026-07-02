@@ -1,0 +1,9 @@
+---
+
+- name: 'Redhat : Installing extra packages'
+  become: true
+  ansible.builtin.package:
+    name:
+      - curl
+      - ca-certificates
+    state: present

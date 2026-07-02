@@ -1,0 +1,22 @@
+---
+- name: Prepare
+  hosts: all
+  become: true
+  tasks:
+    - name: Create pihole-FTL stub for molecule
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pihole-FTL
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          echo "$@" >> /tmp/pihole-ftl-invocation.log
+          exit 0
+
+    - name: Create pihole CLI stub for molecule
+      ansible.builtin.copy:
+        dest: /usr/local/bin/pihole
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          echo "$@" >> /tmp/pihole-cli-invocation.log
+          exit 0

@@ -1,0 +1,29 @@
+---
+galaxy_info:
+  role_name: pihole
+  author: rnissen
+  description: >-
+    Install Pi-hole (optional) and manage local DNS A records on Debian and
+    RedHat family systems, keeping Pi-hole updated on each run
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: EL
+      versions:
+        - "9"
+  galaxy_tags:
+    - pihole
+    - dns
+    - adblock
+    - dnsmasq
+    - network
+
+dependencies: []

@@ -1,0 +1,71 @@
+---
+# tasks file for pihole
+
+- name: Common Settings for Redhat Systems
+  ansible.builtin.include_tasks: redhat.yml
+  when: ansible_facts['os_family']|lower == 'redhat'
+
+- name: Common Settings for Debian Systems
+  ansible.builtin.include_tasks: debian.yml
+  when: ansible_facts['os_family']|lower == 'debian'
+
+- name: Download Pi-hole installer
+  become: true
+  ansible.builtin.get_url:
+    url: https://install.pi-hole.net
+    dest: /tmp/pihole-installer.sh
+    mode: "0755"
+  when:
+    - pihole_install
+    - not ansible_check_mode
+
+- name: Install Pi-hole
+  become: true
+  ansible.builtin.command:
+    cmd: /bin/bash /tmp/pihole-installer.sh --unattended
+    creates: /etc/systemd/system/pihole-FTL.service
+  when:
+    - pihole_install
+    - not ansible_check_mode
+
+- name: Check if Pi-hole is installed
+  become: true
+  ansible.builtin.command: pihole -v
+  register: pihole_version
+  changed_when: false
+  failed_when: pihole_version.rc != 0
+  when: pihole_install
+
+# Pi-hole is not an apt package, so the daily dist-upgrade in the common
+# role never patches it. Keep it current from the same scheduled run.
+# Gated on pihole_auto_update only (not pihole_install) so it also runs
+# where Pi-hole was installed outside this role; requires the pihole CLI.
+- name: Update Pi-hole to the latest release
+  become: true
+  ansible.builtin.command: pihole -up
+  register: pihole_update_response
+  changed_when: false
+  failed_when: pihole_update_response.rc != 0
+  when:
+    - pihole_auto_update | bool
+    - not ansible_check_mode
+
+- name: Update dns.hosts
+  become: true
+  ansible.builtin.command:
+    cmd: pihole-FTL --config dns.hosts '{{ pihole_dns_records | to_json }}'
+  register: pihole_dns_hosts_response
+  changed_when: false
+  failed_when: pihole_dns_hosts_response.rc != 0
+  when: not ansible_check_mode
+
+- name: Restart Pi-hole DNS after dns.hosts update
+  become: true
+  ansible.builtin.command: pihole restartdns
+  register: pihole_restartdns_response
+  changed_when: false
+  failed_when: pihole_restartdns_response.rc != 0
+  when: not ansible_check_mode
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,43 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Stat pihole-FTL and pihole stubs
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: pihole_stubs
+      loop:
+        - /usr/local/bin/pihole-FTL
+        - /usr/local/bin/pihole
+
+    - name: Assert stubs are present and executable
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.executable
+      loop: "{{ pihole_stubs.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Read pihole-FTL invocation log
+      ansible.builtin.slurp:
+        src: /tmp/pihole-ftl-invocation.log
+      register: pihole_ftl_invocation
+
+    - name: Read pihole CLI invocation log
+      ansible.builtin.slurp:
+        src: /tmp/pihole-cli-invocation.log
+      register: pihole_cli_invocation
+
+    - name: Assert role invoked the pihole CLIs as expected
+      ansible.builtin.assert:
+        that:
+          - "'--config dns.hosts' in ftl_log"
+          - "'test.example.com' in ftl_log"
+          - "'restartdns' in cli_log"
+          # pihole_auto_update (default true) must trigger a pihole -up run
+          - "'-up' in cli_log"
+      vars:
+        ftl_log: "{{ pihole_ftl_invocation.content | b64decode }}"
+        cli_log: "{{ pihole_cli_invocation.content | b64decode }}"

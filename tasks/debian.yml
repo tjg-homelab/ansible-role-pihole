@@ -1,0 +1,12 @@
+---
+
+- name: 'Debian : Ensure Pi-hole installer prerequisites are present'
+  become: true
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+    state: present
+    update_cache: true
+  when:
+    - pihole_install
