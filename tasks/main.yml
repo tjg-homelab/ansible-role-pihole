@@ -59,6 +59,36 @@
   failed_when: pihole_dns_hosts_response.rc != 0
   when: not ansible_check_mode
 
+- name: Validate pihole_listening_mode
+  ansible.builtin.assert:
+    that:
+      - pihole_listening_mode in ['LOCAL', 'ALL', 'SINGLE', 'BIND', 'NONE']
+    fail_msg: >-
+      pihole_listening_mode must be one of LOCAL, ALL, SINGLE, BIND, NONE
+      (got '{{ pihole_listening_mode }}')
+    quiet: true
+  when: pihole_listening_mode | length > 0
+
+- name: Read current dns.listeningMode
+  become: true
+  ansible.builtin.command:
+    cmd: pihole-FTL --config dns.listeningMode
+  register: pihole_listening_mode_current
+  changed_when: false
+  when:
+    - pihole_listening_mode | length > 0
+    - not ansible_check_mode
+
+- name: Set dns.listeningMode
+  become: true
+  ansible.builtin.command:
+    cmd: pihole-FTL --config dns.listeningMode {{ pihole_listening_mode }}
+  changed_when: true
+  when:
+    - pihole_listening_mode | length > 0
+    - not ansible_check_mode
+    - pihole_listening_mode_current.stdout | trim | upper != pihole_listening_mode
+
 - name: Restart Pi-hole DNS after dns.hosts update
   become: true
   ansible.builtin.command: pihole restartdns

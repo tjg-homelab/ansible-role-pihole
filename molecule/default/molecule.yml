@@ -46,6 +46,7 @@ provisioner:
         pihole_dns_records:
           - "192.0.2.10 test.example.com"
           - "192.0.2.10 test"
+        pihole_listening_mode: ALL
 verifier:
   name: ansible
 scenario:

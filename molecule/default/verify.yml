@@ -38,6 +38,10 @@
           - "'restartdns' in cli_log"
           # pihole_auto_update (default true) must trigger a pihole -up run
           - "'-up' in cli_log"
+          # pihole_listening_mode: ALL must reach FTL, and only once: the
+          # second (idempotence) run reads ALL back and skips the set.
+          - "ftl_log is search('--config dns.listeningMode ALL')"
+          - "ftl_log | regex_findall('--config dns.listeningMode ALL') | length == 1"
       vars:
         ftl_log: "{{ pihole_ftl_invocation.content | b64decode }}"
         cli_log: "{{ pihole_cli_invocation.content | b64decode }}"
