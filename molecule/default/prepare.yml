@@ -10,6 +10,15 @@
         content: |
           #!/bin/sh
           echo "$@" >> /tmp/pihole-ftl-invocation.log
+          # Mimic `pihole-FTL --config dns.listeningMode [value]`: with a
+          # value, store it; either way, print the current value (Pi-hole's
+          # default is LOCAL). Lets idempotence see a stable setting.
+          if [ "$1" = "--config" ] && [ "$2" = "dns.listeningMode" ]; then
+            if [ -n "$3" ]; then
+              echo "$3" > /tmp/pihole-ftl-listening-mode
+            fi
+            cat /tmp/pihole-ftl-listening-mode 2>/dev/null || echo LOCAL
+          fi
           exit 0
 
     - name: Create pihole CLI stub for molecule

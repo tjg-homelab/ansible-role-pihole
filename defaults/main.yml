@@ -18,3 +18,11 @@ pihole_auto_update: true
 #     - "192.0.2.10 host.example.com"
 #     - "192.0.2.10 host"
 pihole_dns_records: []
+
+# Pi-hole v6 dns.listeningMode: which clients FTL answers. One of LOCAL, ALL,
+# SINGLE, BIND, NONE. Empty (the default) leaves the current setting alone.
+# Pi-hole's own default is LOCAL, which answers only clients on a subnet the
+# Pi-hole is directly attached to and REFUSES everything routed to it from
+# another VLAN. Set ALL ("Permit all origins") when clients reach the Pi-hole
+# through a router, and keep port 53 closed to the internet at the firewall.
+pihole_listening_mode: ""

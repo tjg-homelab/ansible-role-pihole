@@ -18,6 +18,7 @@ package, the role can also keep it updated (`pihole -up`) on each run.
 | `pihole_install` | `true` | Run the Pi-hole unattended installer. Set false where Pi-hole is already installed |
 | `pihole_auto_update` | `true` | Run `pihole -up` each play (keeps Pi-hole patched between system upgrades) |
 | `pihole_dns_records` | `[]` | Local DNS A records to publish (see below) |
+| `pihole_listening_mode` | `""` | Pi-hole v6 `dns.listeningMode`: `LOCAL`, `ALL`, `SINGLE`, `BIND` or `NONE`. Empty leaves it unchanged (see below) |
 | `pihole_main_path` | `/etc/pihole` | Pi-hole config directory |
 | `pihole_dnsmasq_path` | `/etc/dnsmasq.d` | dnsmasq include directory |
 
@@ -32,6 +33,21 @@ pihole_dns_records:
   - "192.0.2.10 nas"
   - "192.0.2.11 printer.example.com"
 ```
+
+### Listening mode
+
+Pi-hole's default `LOCAL` mode answers only clients on a subnet the Pi-hole is
+directly attached to. Clients routed in from another VLAN get `REFUSED`. When
+clients reach the Pi-hole through a router, set `ALL` (the web UI's "Permit all
+origins") and make sure the firewall keeps port 53 closed to the internet:
+
+```yaml
+pihole_listening_mode: ALL
+```
+
+The role reads the current value first and changes it only when it differs. It
+runs before the role's `pihole restartdns`, so the new mode takes effect in the
+same run.
 
 ## Example Playbook
 
@@ -58,8 +74,8 @@ roles:
 
 Molecule (Docker driver) runs with `pihole_install: false` and stubs the
 `pihole` / `pihole-FTL` CLIs (the real installer needs a dedicated host), then
-verifies the role invoked them correctly to publish DNS records, restart DNS,
-and update Pi-hole. Runs against Debian 12, Debian 13, and Ubuntu 24.04.
+verifies the role invoked them correctly to publish DNS records, set the
+listening mode, restart DNS, and update Pi-hole. Runs against Debian 12, Debian 13, and Ubuntu 24.04.
 
 ```bash
 pip install ansible-core molecule molecule-plugins[docker] docker
