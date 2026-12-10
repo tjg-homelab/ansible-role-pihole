@@ -42,6 +42,10 @@
           # second (idempotence) run reads ALL back and skips the set.
           - "ftl_log is search('--config dns.listeningMode ALL')"
           - "ftl_log | regex_findall('--config dns.listeningMode ALL') | length == 1"
+          # pihole_domain_local: false must reach FTL as the string "false",
+          # once: the idempotence run reads false back and skips the set.
+          - "ftl_log is search('--config dns.domain.local false')"
+          - "ftl_log | regex_findall('--config dns.domain.local false') | length == 1"
       vars:
         ftl_log: "{{ pihole_ftl_invocation.content | b64decode }}"
         cli_log: "{{ pihole_cli_invocation.content | b64decode }}"

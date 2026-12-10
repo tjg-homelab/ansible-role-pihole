@@ -19,6 +19,13 @@
             fi
             cat /tmp/pihole-ftl-listening-mode 2>/dev/null || echo LOCAL
           fi
+          # Same for `--config dns.domain.local [value]` (default true).
+          if [ "$1" = "--config" ] && [ "$2" = "dns.domain.local" ]; then
+            if [ -n "$3" ]; then
+              echo "$3" > /tmp/pihole-ftl-domain-local
+            fi
+            cat /tmp/pihole-ftl-domain-local 2>/dev/null || echo true
+          fi
           exit 0
 
     - name: Create pihole CLI stub for molecule

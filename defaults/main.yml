@@ -26,3 +26,12 @@ pihole_dns_records: []
 # another VLAN. Set ALL ("Permit all origins") when clients reach the Pi-hole
 # through a router, and keep port 53 closed to the internet at the firewall.
 pihole_listening_mode: ""
+
+# Pi-hole v6 dns.domain.local: whether FTL answers the whole local domain
+# (dns.domain.name) itself and never forwards it upstream. true makes every
+# name in that domain that is not a local record NXDOMAIN, even ones that
+# exist in public DNS (www, MX). Set false when the local domain is also a
+# real public zone: local records still answer, and short names still expand
+# (dns.expandHosts), but anything else in the domain is forwarded upstream.
+# Empty (the default) leaves the current setting alone.
+pihole_domain_local: ""
