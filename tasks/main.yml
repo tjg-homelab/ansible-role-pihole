@@ -89,6 +89,38 @@
     - not ansible_check_mode
     - pihole_listening_mode_current.stdout | trim | upper != pihole_listening_mode
 
+- name: Validate pihole_domain_local
+  ansible.builtin.assert:
+    that:
+      - pihole_domain_local | string | lower in ['true', 'false', 'yes', 'no']
+    fail_msg: >-
+      pihole_domain_local must be a boolean or empty
+      (got '{{ pihole_domain_local }}')
+    quiet: true
+  when: pihole_domain_local | string | length > 0
+
+- name: Read current dns.domain.local
+  become: true
+  ansible.builtin.command:
+    cmd: pihole-FTL --config dns.domain.local
+  register: pihole_domain_local_current
+  changed_when: false
+  when:
+    - pihole_domain_local | string | length > 0
+    - not ansible_check_mode
+
+- name: Set dns.domain.local
+  become: true
+  ansible.builtin.command:
+    cmd: pihole-FTL --config dns.domain.local {{ pihole_domain_local_wanted }}
+  changed_when: true
+  vars:
+    pihole_domain_local_wanted: "{{ pihole_domain_local | bool | string | lower }}"
+  when:
+    - pihole_domain_local | string | length > 0
+    - not ansible_check_mode
+    - pihole_domain_local_current.stdout | trim | lower != pihole_domain_local_wanted
+
 - name: Restart Pi-hole DNS after dns.hosts update
   become: true
   ansible.builtin.command: pihole restartdns
